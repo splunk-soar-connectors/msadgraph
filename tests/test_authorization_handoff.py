@@ -21,9 +21,7 @@ from src.auth import authorization_handoff_is_active
 from src.consts import AUTHORIZATION_EXPIRES_AT_STATE_KEY, AUTHORIZATION_NONCE_STATE_KEY
 
 
-@pytest.mark.parametrize(
-    "deadline", [None, 0, True, "future", float("inf"), float("nan")]
-)
+@pytest.mark.parametrize("deadline", [None, 0, True, "future", float("inf"), float("nan")])
 def test_expired_or_invalid_deadlines_are_rejected(deadline):
     state = {
         AUTHORIZATION_NONCE_STATE_KEY: "public-handoff",
@@ -33,9 +31,7 @@ def test_expired_or_invalid_deadlines_are_rejected(deadline):
 
 
 def test_missing_deadline_fails_closed():
-    assert not authorization_handoff_is_active(
-        {AUTHORIZATION_NONCE_STATE_KEY: "public-handoff"}
-    )
+    assert not authorization_handoff_is_active({AUTHORIZATION_NONCE_STATE_KEY: "public-handoff"})
 
 
 def test_current_handoff_is_distinguished_from_a_superseded_flow():

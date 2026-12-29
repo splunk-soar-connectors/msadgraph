@@ -61,9 +61,7 @@ def test_scope_setting_is_optional_connectivity_configuration_in_sdk_manifest():
         ("  offline_access\nUser.Read.All\t", "offline_access User.Read.All"),
     ],
 )
-def test_custom_scopes_replace_defaults_without_adding_permissions(
-    configured, expected
-):
+def test_custom_scopes_replace_defaults_without_adding_permissions(configured, expected):
     assert get_delegated_scopes(asset(delegated_oauth_scopes=configured)) == expected
 
 
@@ -90,8 +88,6 @@ def test_order_whitespace_and_repeated_scopes_do_not_require_reauthorization():
         ("User.Read.All", ""),
     ],
 )
-def test_changed_or_invalid_scope_binding_requires_explicit_authorization(
-    requested, authorized
-):
+def test_changed_or_invalid_scope_binding_requires_explicit_authorization(requested, authorized):
     with pytest.raises(AuthorizationRequiredError, match="Run test connectivity"):
         require_matching_delegated_scopes(requested, authorized)

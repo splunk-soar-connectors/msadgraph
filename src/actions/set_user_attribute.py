@@ -54,9 +54,7 @@ def set_user_attribute(
     try:
         endpoint = f"/users/{quote_path_segment(params.user_id)}"
         with get_graph_client(asset, str(soar.get_asset_id())) as graph_client:
-            response = graph_client.patch(
-                endpoint, json={params.attribute: attribute_value}
-            )
+            response = graph_client.patch(endpoint, json={params.attribute: attribute_value})
             raise_for_graph_error(response)
     except (httpx.HTTPError, OAuthClientError, RuntimeError, ValueError) as error:
         return failed_result(

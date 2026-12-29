@@ -78,9 +78,7 @@ class ListUserDevicesOutput(PermissiveActionOutput):
     odata: OdataOutput
     accountEnabled: bool
     alternativeSecurityIds: list[AlternativesecurityidsOutput]
-    approximateLastSignInDateTime: str = OutputField(
-        example_values=["2019-09-26T03:42:15Z"]
-    )
+    approximateLastSignInDateTime: str = OutputField(example_values=["2019-09-26T03:42:15Z"])
     complianceExpirationDateTime: str
     createdDateTime: str = OutputField(example_values=["2019-09-26T03:42:15Z"])
     deletedDateTime: str
@@ -127,12 +125,8 @@ def _get_devices(
     while next_params is not None:
         payload = get_graph_response(client.get(endpoint, params=next_params))
         page = payload.get("value")
-        if not isinstance(page, list) or not all(
-            isinstance(item, dict) for item in page
-        ):
-            raise RuntimeError(
-                "Microsoft Graph response did not contain a valid list value"
-            )
+        if not isinstance(page, list) or not all(isinstance(item, dict) for item in page):
+            raise RuntimeError("Microsoft Graph response did not contain a valid list value")
         yield from (normalize_odata(item) for item in page)
         next_link = payload.get("@odata.nextLink") or payload.get("odata.nextLink")
         if next_link is None:
@@ -142,9 +136,7 @@ def _get_devices(
             raise RuntimeError("Microsoft Graph returned an invalid next page URL")
         skip_tokens = parse_qs(urlparse(next_link).query).get("$skiptoken")
         if not skip_tokens:
-            raise RuntimeError(
-                "Microsoft Graph next page URL did not contain a skip token"
-            )
+            raise RuntimeError("Microsoft Graph next page URL did not contain a skip token")
         next_params = {
             **params,
             "$top": str(GRAPH_PAGE_SIZE),
@@ -157,9 +149,7 @@ def list_user_devices(
 ) -> list[ListUserDevicesOutput]:
     query: dict[str, str] = {}
     if params.select_string:
-        values = [
-            value.strip() for value in params.select_string.split(",") if value.strip()
-        ]
+        values = [value.strip() for value in params.select_string.split(",") if value.strip()]
         if values:
             query["$select"] = ",".join(values)
     devices: list[dict[str, Any]] = []
@@ -172,9 +162,7 @@ def list_user_devices(
             params,
             f"Results incomplete; retrieved {len(devices)} records. {str(error) or type(error).__name__}",
             data=devices,
-            summary=ListUserDevicesSummary(
-                status="Results incomplete", incomplete=True
-            ),
+            summary=ListUserDevicesSummary(status="Results incomplete", incomplete=True),
         )
     status = f"Successfully retrieved owned devices for user {params.user_id}"
     soar.set_message(f"Status: {status}")

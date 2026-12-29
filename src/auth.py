@@ -57,9 +57,7 @@ def get_delegated_scopes(asset: Asset) -> str:
     return configured or MICROSOFT_GRAPH_DELEGATED_SCOPE
 
 
-def require_matching_delegated_scopes(
-    requested_scopes: str, authorized_scopes: object
-) -> None:
+def require_matching_delegated_scopes(requested_scopes: str, authorized_scopes: object) -> None:
     """Reject a changed scope configuration; unmarked sessions used defaults."""
     if authorized_scopes is None:
         authorized_scopes = MICROSOFT_GRAPH_DELEGATED_SCOPE
@@ -180,13 +178,11 @@ def get_delegated_session(asset: Asset, asset_id: str) -> tuple[str, OAuthToken 
                     ) from error
             if legacy_token:
                 token = _migrate_legacy_token(legacy_token)
-                state["oauth"] = OAuthState(
-                    token=token, client_id=asset.client_id
-                ).model_dump(mode="json", exclude_none=True)
-            else:
-                flow = get_authorization_code_flow(
-                    asset, asset_id, redirect_uri=redirect_uri
+                state["oauth"] = OAuthState(token=token, client_id=asset.client_id).model_dump(
+                    mode="json", exclude_none=True
                 )
+            else:
+                flow = get_authorization_code_flow(asset, asset_id, redirect_uri=redirect_uri)
                 token = flow.exchange_code_for_token(code)
                 flow.client._store_token(token)
                 acquired_token = token
@@ -196,9 +192,7 @@ def get_delegated_session(asset: Asset, asset_id: str) -> tuple[str, OAuthToken 
 
     redirect_uri = state.get(REDIRECT_URI_STATE_KEY)
     if not isinstance(redirect_uri, str) or not redirect_uri:
-        raise ValueError(
-            "No delegated OAuth session is available. Run test connectivity first."
-        )
+        raise ValueError("No delegated OAuth session is available. Run test connectivity first.")
     return redirect_uri, acquired_token
 
 
@@ -214,13 +208,9 @@ class _ClientCredentialsAuth(httpx.Auth):
     def __init__(self, flow: ClientCredentialsFlow) -> None:
         self._flow = flow
 
-    def auth_flow(
-        self, request: httpx.Request
-    ) -> Generator[httpx.Request, httpx.Response]:
+    def auth_flow(self, request: httpx.Request) -> Generator[httpx.Request, httpx.Response]:
         token = self._flow.get_token()
-        request.headers["Authorization"] = (
-            f"{token.token_type or 'Bearer'} {token.access_token}"
-        )
+        request.headers["Authorization"] = f"{token.token_type or 'Bearer'} {token.access_token}"
         response = yield request
         if response.status_code == 401:
             token = self._flow.authenticate()
@@ -230,9 +220,7 @@ class _ClientCredentialsAuth(httpx.Auth):
             yield request
 
 
-def get_graph_client(
-    asset: Asset, asset_id: str, *, verify: bool = True
-) -> httpx.Client:
+def get_graph_client(asset: Asset, asset_id: str, *, verify: bool = True) -> httpx.Client:
     """Return an authenticated Microsoft Graph HTTP client for the asset."""
 
     base_url = MICROSOFT_GRAPH_BASE_URLS[asset.region or "Global"].rstrip("/")
@@ -297,8 +285,7 @@ def begin_delegated_authorization(
             AUTHORIZATION_URL_STATE_KEY: authorization_url,
             REDIRECT_URI_STATE_KEY: redirect_uri,
             AUTHORIZATION_NONCE_STATE_KEY: session.state,
-            AUTHORIZATION_EXPIRES_AT_STATE_KEY: time.time()
-            + AUTHORIZATION_TIMEOUT_SECONDS,
+            AUTHORIZATION_EXPIRES_AT_STATE_KEY: time.time() + AUTHORIZATION_TIMEOUT_SECONDS,
         }
     )
     asset.auth_state.put_all(state)
@@ -329,8 +316,7 @@ def begin_admin_consent(
             REDIRECT_URI_STATE_KEY: redirect_uri,
             ADMIN_CONSENT_NONCE_STATE_KEY: state_value,
             AUTHORIZATION_NONCE_STATE_KEY: state_value,
-            AUTHORIZATION_EXPIRES_AT_STATE_KEY: time.time()
-            + AUTHORIZATION_TIMEOUT_SECONDS,
+            AUTHORIZATION_EXPIRES_AT_STATE_KEY: time.time() + AUTHORIZATION_TIMEOUT_SECONDS,
             ADMIN_CONSENT_COMPLETE_STATE_KEY: False,
             ADMIN_CONSENT_STATE_KEY: False,
         }
@@ -339,9 +325,7 @@ def begin_admin_consent(
     return authorization_url
 
 
-def authorization_handoff_is_active(
-    state: dict, expected_nonce: str | None = None
-) -> bool:
+def authorization_handoff_is_active(state: dict, expected_nonce: str | None = None) -> bool:
     """Reject missing, expired or superseded handoffs without changing state."""
     deadline = state.get(AUTHORIZATION_EXPIRES_AT_STATE_KEY)
     nonce = state.get(AUTHORIZATION_NONCE_STATE_KEY)
@@ -356,15 +340,10 @@ def authorization_handoff_is_active(
     )
 
 
-def clear_authorization_handoff(
-    asset: Asset, *, expected_nonce: str | None = None
-) -> None:
+def clear_authorization_handoff(asset: Asset, *, expected_nonce: str | None = None) -> None:
     """Clear this pending flow, preserving stored tokens and their redirect URI."""
     state = asset.auth_state.get_all(force_reload=True)
-    if (
-        expected_nonce is not None
-        and state.get(AUTHORIZATION_NONCE_STATE_KEY) != expected_nonce
-    ):
+    if expected_nonce is not None and state.get(AUTHORIZATION_NONCE_STATE_KEY) != expected_nonce:
         return
     oauth = state.get("oauth")
     if isinstance(oauth, dict):

@@ -106,16 +106,10 @@ def _get_named_locations(
     endpoint = "/identity/conditionalAccess/namedLocations"
     next_params: dict[str, str] | None = {**params, "$top": str(GRAPH_PAGE_SIZE)}
     while next_params is not None:
-        payload = get_graph_response(
-            client.get(endpoint, headers=headers, params=next_params)
-        )
+        payload = get_graph_response(client.get(endpoint, headers=headers, params=next_params))
         page = payload.get("value")
-        if not isinstance(page, list) or not all(
-            isinstance(item, dict) for item in page
-        ):
-            raise RuntimeError(
-                "Microsoft Graph response did not contain a valid list value"
-            )
+        if not isinstance(page, list) or not all(isinstance(item, dict) for item in page):
+            raise RuntimeError("Microsoft Graph response did not contain a valid list value")
         yield from (normalize_odata(item) for item in page)
         next_link = payload.get("@odata.nextLink") or payload.get("odata.nextLink")
         if next_link is None:
@@ -125,9 +119,7 @@ def _get_named_locations(
             raise RuntimeError("Microsoft Graph returned an invalid next page URL")
         skip_tokens = parse_qs(urlparse(next_link).query).get("$skiptoken")
         if not skip_tokens:
-            raise RuntimeError(
-                "Microsoft Graph next page URL did not contain a skip token"
-            )
+            raise RuntimeError("Microsoft Graph next page URL did not contain a skip token")
         next_params = {
             **params,
             "$top": str(GRAPH_PAGE_SIZE),
@@ -159,17 +151,13 @@ def list_named_locations(
     locations: list[dict[str, Any]] = []
     try:
         with get_graph_client(asset, str(soar.get_asset_id())) as graph_client:
-            locations.extend(
-                _get_named_locations(graph_client, headers=headers, params=query)
-            )
+            locations.extend(_get_named_locations(graph_client, headers=headers, params=query))
     except (httpx.HTTPError, OAuthClientError, RuntimeError, ValueError) as error:
         return failed_result(
             params,
             f"Results incomplete; retrieved {len(locations)} records. {str(error) or type(error).__name__}",
             data=locations,
-            summary=ListNamedLocationsSummary(
-                num_named_locations=len(locations), incomplete=True
-            ),
+            summary=ListNamedLocationsSummary(num_named_locations=len(locations), incomplete=True),
         )
     soar.set_message("Successfully listed named locations")
     soar.set_summary(

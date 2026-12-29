@@ -37,20 +37,14 @@ class ResetPasswordParams(Params):
         required=False,
         default=True,
     )
-    temp_password: str = Param(
-        description="Temporary password for user", sensitive=True
-    )
+    temp_password: str = Param(description="Temporary password for user", sensitive=True)
 
 
 class ResetPasswordSummary(ActionOutput):
-    status: str = OutputField(
-        example_values=["Successfully reset password for user@test.com"]
-    )
+    status: str = OutputField(example_values=["Successfully reset password for user@test.com"])
 
 
-def reset_password(
-    params: ResetPasswordParams, soar: SOARClient, asset: Asset
-) -> ActionOutput:
+def reset_password(params: ResetPasswordParams, soar: SOARClient, asset: Asset) -> ActionOutput:
     try:
         endpoint = f"/users/{quote_path_segment(params.user_id)}"
         body = {

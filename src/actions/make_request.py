@@ -59,9 +59,7 @@ def _build_request(params: MSADGraphMakeRequestParams, region: str) -> httpx.Req
     if params.timeout is not None and params.timeout <= 0:
         raise ActionFailure("Timeout must be greater than zero")
 
-    headers = httpx.Headers(
-        {"Accept": "application/json", "Content-Type": "application/json"}
-    )
+    headers = httpx.Headers({"Accept": "application/json", "Content-Type": "application/json"})
     if params.headers:
         custom = _json_object(params.headers, "Headers")
         if not all(isinstance(value, str) for value in custom.values()):
@@ -75,9 +73,7 @@ def _build_request(params: MSADGraphMakeRequestParams, region: str) -> httpx.Req
             "connection",
         }
         if any(key.lower() in reserved for key in custom):
-            raise ActionFailure(
-                "Authentication, routing and framing headers cannot be overridden"
-            )
+            raise ActionFailure("Authentication, routing and framing headers cannot be overridden")
         headers.update(custom)
 
     root = MICROSOFT_GRAPH_BASE_URLS[region].removesuffix("/v1.0")
@@ -91,9 +87,7 @@ def _build_request(params: MSADGraphMakeRequestParams, region: str) -> httpx.Req
                 raise ActionFailure("Query parameters contain invalid JSON") from error
             query = httpx.QueryParams(raw_query.lstrip("?"))
         if not isinstance(query, dict | httpx.QueryParams):
-            raise ActionFailure(
-                "Query parameters must be a JSON object or query string"
-            )
+            raise ActionFailure("Query parameters must be a JSON object or query string")
         url = url.copy_merge_params(query)
 
     body = params.body
@@ -124,9 +118,7 @@ def make_request(
     """
     try:
         request = _build_request(params, asset.region or "Global")
-        with get_graph_client(
-            asset, str(soar.get_asset_id()), verify=params.verify_ssl
-        ) as client:
+        with get_graph_client(asset, str(soar.get_asset_id()), verify=params.verify_ssl) as client:
             response = client.request(
                 request.method,
                 request.url,
@@ -135,9 +127,7 @@ def make_request(
                 timeout=params.timeout or 30,
                 follow_redirects=False,
             )
-        return MakeRequestOutput(
-            status_code=response.status_code, response_body=response.text
-        )
+        return MakeRequestOutput(status_code=response.status_code, response_body=response.text)
     except (ActionFailure, AuthorizationRequiredError) as error:
         return failed_result(
             params,

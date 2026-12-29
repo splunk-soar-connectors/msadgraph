@@ -47,8 +47,6 @@ def live_asset_config() -> RedactedAssetConfig:
             missing.append(env_name)
 
     if missing:
-        pytest.skip(
-            "Missing required live test environment variables: " + ", ".join(missing)
-        )
+        pytest.skip("Missing required live test environment variables: " + ", ".join(missing))
 
     return config

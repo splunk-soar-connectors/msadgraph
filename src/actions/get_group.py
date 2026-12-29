@@ -59,9 +59,7 @@ class GetGroupOutput(PermissiveActionOutput):
         example_values=["This is the office 365 group"], column_name="Description"
     )
     dirSyncEnabled: str
-    displayName: str = OutputField(
-        example_values=["o365group"], column_name="Display Name"
-    )
+    displayName: str = OutputField(example_values=["o365group"], column_name="Display Name")
     expirationDateTime: str
     id: str = OutputField(
         cef_types=["group object id"],
@@ -102,9 +100,7 @@ def get_group(params: GetGroupParams, soar: SOARClient, asset: Asset) -> GetGrou
     query: dict[str, str] = {}
     headers: dict[str, str] = {}
     if params.select_string:
-        values = [
-            value.strip() for value in params.select_string.split(",") if value.strip()
-        ]
+        values = [value.strip() for value in params.select_string.split(",") if value.strip()]
         if values:
             query["$select"] = ",".join(values)
     if params.expand_string:
@@ -115,9 +111,7 @@ def get_group(params: GetGroupParams, soar: SOARClient, asset: Asset) -> GetGrou
     try:
         endpoint = f"/groups/{quote_path_segment(params.object_id)}"
         with get_graph_client(asset, str(soar.get_asset_id())) as graph_client:
-            payload = get_graph_response(
-                graph_client.get(endpoint, headers=headers, params=query)
-            )
+            payload = get_graph_response(graph_client.get(endpoint, headers=headers, params=query))
     except (httpx.HTTPError, OAuthClientError, RuntimeError, ValueError) as error:
         return failed_result(params, str(error) or type(error).__name__)
     status = f"Successfully retrieved group {params.object_id}"

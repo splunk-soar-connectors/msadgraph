@@ -16,9 +16,7 @@ from typing import Any
 import httpx
 
 
-def get_graph_response(
-    response: httpx.Response, *, allow_empty: bool = False
-) -> dict[str, Any]:
+def get_graph_response(response: httpx.Response, *, allow_empty: bool = False) -> dict[str, Any]:
     """Parse a Graph object response or report its HTTP/API failure."""
     if allow_empty and not response.content and response.is_success:
         return {}
@@ -27,9 +25,7 @@ def get_graph_response(
         payload = response.json()
     except ValueError as error:
         if response.is_success:
-            raise RuntimeError(
-                "Unable to parse JSON response from Microsoft Graph"
-            ) from error
+            raise RuntimeError("Unable to parse JSON response from Microsoft Graph") from error
         response.raise_for_status()
         raise
 

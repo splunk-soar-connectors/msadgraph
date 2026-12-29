@@ -203,9 +203,7 @@ def _wait_for_authorization_code(
 ) -> str | None:
     logging.info("Waiting for authorization to complete")
     for index in range(AUTHORIZATION_POLL_ATTEMPTS):
-        if not authorization_handoff_is_active(
-            asset.auth_state.get_all(force_reload=True), nonce
-        ):
+        if not authorization_handoff_is_active(asset.auth_state.get_all(force_reload=True), nonce):
             raise TimeoutError("OAuth authorization session expired or was replaced")
         logging.progress("." * (index % 10))
         if authorization_error := asset.auth_state.get(AUTHORIZATION_ERROR_STATE_KEY):
@@ -215,17 +213,13 @@ def _wait_for_authorization_code(
         time.sleep(AUTHORIZATION_POLL_INTERVAL)
     logging.info("Authentication process does not seem to be completed. Timing out")
     logging.info(TEST_CONNECTIVITY_FAILED)
-    raise TimeoutError(
-        "Authentication process does not seem to be completed. Timing out"
-    )
+    raise TimeoutError("Authentication process does not seem to be completed. Timing out")
 
 
 def _wait_for_admin_consent(asset: Asset, nonce: str) -> None:
     logging.info("Waiting for authorization to complete")
     for index in range(AUTHORIZATION_POLL_ATTEMPTS):
-        if not authorization_handoff_is_active(
-            asset.auth_state.get_all(force_reload=True), nonce
-        ):
+        if not authorization_handoff_is_active(asset.auth_state.get_all(force_reload=True), nonce):
             raise TimeoutError("Admin consent session expired or was replaced")
         logging.progress("." * (index % 10))
         if authorization_error := asset.auth_state.get(AUTHORIZATION_ERROR_STATE_KEY):
@@ -235,6 +229,4 @@ def _wait_for_admin_consent(asset: Asset, nonce: str) -> None:
         time.sleep(AUTHORIZATION_POLL_INTERVAL)
     logging.info("Authentication process does not seem to be completed. Timing out")
     logging.info(TEST_CONNECTIVITY_FAILED)
-    raise TimeoutError(
-        "Authentication process does not seem to be completed. Timing out"
-    )
+    raise TimeoutError("Authentication process does not seem to be completed. Timing out")

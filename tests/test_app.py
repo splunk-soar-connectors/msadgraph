@@ -157,18 +157,14 @@ def test_group_membership_preserves_boolean_contract() -> None:
         assert summary.model_dump()["user_in_group"] is membership
 
     action = app.actions_manager.get_action("validate_group")
-    fields = {
-        field["data_path"]: field for field in action.meta.output._to_json_schema()
-    }
+    fields = {field["data_path"]: field for field in action.meta.output._to_json_schema()}
     assert fields["action_result.data.*.user_in_group"]["data_type"] == "boolean"
 
 
 @pytest.mark.parametrize("action_name", ["list_users", "list_user_attributes"])
 def test_user_output_metadata_describes_collections_and_password_profile(action_name):
     action = app.actions_manager.get_action(action_name)
-    fields = {
-        field["data_path"]: field for field in action.meta.output._to_json_schema()
-    }
+    fields = {field["data_path"]: field for field in action.meta.output._to_json_schema()}
     prefix = "action_result.data.*."
     for name in ("otherMails", "proxyAddresses"):
         assert fields[f"{prefix}{name}.*"]["data_type"] == "string"
@@ -186,8 +182,6 @@ def test_user_output_metadata_describes_collections_and_password_profile(action_
 @pytest.mark.parametrize("action_name", ["get_group", "list_groups"])
 def test_remaining_proxy_address_metadata_describes_a_collection(action_name):
     action = app.actions_manager.get_action(action_name)
-    fields = {
-        field["data_path"]: field for field in action.meta.output._to_json_schema()
-    }
+    fields = {field["data_path"]: field for field in action.meta.output._to_json_schema()}
     assert fields["action_result.data.*.proxyAddresses.*"]["data_type"] == "string"
     assert "action_result.data.*.proxyAddresses" not in fields

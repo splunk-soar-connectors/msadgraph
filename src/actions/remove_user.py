@@ -46,9 +46,7 @@ class RemoveUserSummary(ActionOutput):
     )
 
 
-def remove_user(
-    params: RemoveUserParams, soar: SOARClient, asset: Asset
-) -> ActionOutput:
+def remove_user(params: RemoveUserParams, soar: SOARClient, asset: Asset) -> ActionOutput:
     try:
         endpoint = (
             f"/groups/{quote_path_segment(params.group_object_id)}/members/"
@@ -61,11 +59,7 @@ def remove_user(
         return failed_result(params, str(error) or type(error).__name__)
 
     if error is not None:
-        status = (
-            "User not in group"
-            if "does not exist or one of its queried" in error
-            else None
-        )
+        status = "User not in group" if "does not exist or one of its queried" in error else None
         if status:
             result = ActionResult(False, error, params.model_dump())
             result.set_summary(RemoveUserSummary(status=status).model_dump())

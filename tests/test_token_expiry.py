@@ -36,9 +36,7 @@ def test_actually_expired_and_missing_tokens_are_not_reused():
     assert not _cached_token_is_usable(None)
 
 
-@pytest.mark.parametrize(
-    "expiry", [None, "invalid", True, {}, float("nan"), float("inf")]
-)
+@pytest.mark.parametrize("expiry", [None, "invalid", True, {}, float("nan"), float("inf")])
 @pytest.mark.parametrize("refresh_token", [None, "public-refresh-marker"])
 def test_unknown_legacy_expiry_does_not_invent_a_fresh_lifetime(expiry, refresh_token):
     legacy = {

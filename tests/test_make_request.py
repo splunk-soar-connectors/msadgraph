@@ -49,9 +49,7 @@ def test_versioned_url_uses_configured_cloud(region, base, version):
 
 @pytest.mark.parametrize("endpoint", ["/v1.0/users", "v1.0/users", " /v1.0/users "])
 def test_optional_leading_slash_and_outer_whitespace(endpoint):
-    assert (
-        str(request(endpoint=endpoint).url) == "https://graph.microsoft.com/v1.0/users"
-    )
+    assert str(request(endpoint=endpoint).url) == "https://graph.microsoft.com/v1.0/users"
 
 
 @pytest.mark.parametrize(
@@ -172,9 +170,7 @@ def test_invalid_json_body_is_rejected_without_echoing_input(body):
 
 
 def test_non_json_body_is_encoded_as_utf8():
-    actual = request(
-        headers='{"Content-Type": "text/plain; charset=utf-8"}', body="你好"
-    )
+    actual = request(headers='{"Content-Type": "text/plain; charset=utf-8"}', body="你好")
     assert actual.content == "你好".encode()
 
 

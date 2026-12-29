@@ -48,9 +48,7 @@ def _get_users(
         payload = get_graph_response(response)
         page = payload.get("value")
         if not isinstance(page, list):
-            raise _GraphAPIError(
-                "Microsoft Graph response did not contain a list value"
-            )
+            raise _GraphAPIError("Microsoft Graph response did not contain a list value")
         if not all(isinstance(user, dict) for user in page):
             raise _GraphAPIError("Microsoft Graph returned an invalid user")
         yield from (normalize_odata(user) for user in page)
@@ -63,16 +61,12 @@ def _get_users(
             raise _GraphAPIError("Microsoft Graph returned an invalid next page URL")
         skip_tokens = parse_qs(urlparse(raw_next_url).query).get("$skiptoken")
         if not skip_tokens:
-            raise _GraphAPIError(
-                "Microsoft Graph next page URL did not contain a skip token"
-            )
+            raise _GraphAPIError("Microsoft Graph next page URL did not contain a skip token")
         next_params = {**params, "$skiptoken": skip_tokens[0]}
 
 
 class ListUsersParams(Params):
-    filter_string: str | None = Param(
-        description="Filter string to apply to user listing"
-    )
+    filter_string: str | None = Param(description="Filter string to apply to user listing")
     select_string: str | None = Param(
         description="Select string to get additional user properties. Separate multiple values with commas"
     )
@@ -92,9 +86,7 @@ class AssignedplansOutput(ActionOutput):
     assignedTimestamp: str = OutputField(example_values=["2017-08-29T02:31:40Z"])
     capabilityStatus: str = OutputField(example_values=["Enabled"])
     service: str = OutputField(example_values=["OfficeForms"])
-    servicePlanId: str = OutputField(
-        example_values=["e212cbc7-0961-4c40-9825-01117710dcb1"]
-    )
+    servicePlanId: str = OutputField(example_values=["e212cbc7-0961-4c40-9825-01117710dcb1"])
 
 
 class OdataOutput(ActionOutput):
@@ -168,20 +160,14 @@ class ListUsersOutput(PermissiveActionOutput):
     preferredLanguage: str = OutputField(example_values=["en-US"])
     provisionedPlans: list[ProvisionedplansOutput]
     proxyAddresses: list[str] = OutputField(example_values=["SMTP:user1@test.com"])
-    refreshTokensValidFromDateTime: str = OutputField(
-        example_values=["2017-09-27T22:54:59Z"]
-    )
+    refreshTokensValidFromDateTime: str = OutputField(example_values=["2017-09-27T22:54:59Z"])
     showInAddressList: str
-    sipProxyAddress: str = OutputField(
-        cef_types=["email"], example_values=["user@test.com"]
-    )
+    sipProxyAddress: str = OutputField(cef_types=["email"], example_values=["user@test.com"])
     state: str = OutputField(example_values=["CA"])
     streetAddress: str = OutputField(example_values=["2479 E. Bayshore Rd."])
     surname: str = OutputField(example_values=["Test_surname"])
     telephoneNumber: str
-    thumbnailPhoto_odata: Thumbnailphoto_OdataOutput = OutputField(
-        alias="thumbnailPhoto@odata"
-    )
+    thumbnailPhoto_odata: Thumbnailphoto_OdataOutput = OutputField(alias="thumbnailPhoto@odata")
     usageLocation: str = OutputField(example_values=["US"])
     userPrincipalName: str = OutputField(
         cef_types=["user id"],
@@ -200,9 +186,7 @@ class ListUsersSummary(ActionOutput):
     total_results: int | None = OutputField(example_values=[7])
 
 
-def list_users(
-    params: ListUsersParams, soar: SOARClient, asset: Asset
-) -> list[ListUsersOutput]:
+def list_users(params: ListUsersParams, soar: SOARClient, asset: Asset) -> list[ListUsersOutput]:
     query: dict[str, str] = {"$top": str(GRAPH_PAGE_SIZE)}
     headers: dict[str, str] = {}
 

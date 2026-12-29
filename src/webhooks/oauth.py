@@ -48,9 +48,7 @@ def _save_authorization_error(request: WebhookRequest, message: str) -> None:
 
 
 def oauth_start(request: WebhookRequest) -> WebhookResponse:
-    if not authorization_handoff_is_active(
-        request.asset.auth_state.get_all(force_reload=True)
-    ):
+    if not authorization_handoff_is_active(request.asset.auth_state.get_all(force_reload=True)):
         return WebhookResponse.text_response(
             "No active OAuth authorization request is pending.", status_code=400
         )
@@ -59,10 +57,7 @@ def oauth_start(request: WebhookRequest) -> WebhookResponse:
         return WebhookResponse.text_response(
             "No OAuth authorization request is pending.", status_code=400
         )
-    if (
-        request.asset.auth_state.get(AUTH_FLOW_MODE_STATE_KEY)
-        == AUTH_FLOW_MODE_DELEGATED
-    ):
+    if request.asset.auth_state.get(AUTH_FLOW_MODE_STATE_KEY) == AUTH_FLOW_MODE_DELEGATED:
         try:
             get_pending_delegated_scopes(request.asset)
         except AuthorizationRequiredError as error:
@@ -83,16 +78,12 @@ def _handle_callback_error(
         if error_description := query.get("error_description"):
             message = f"{message} Details: {error_description}"
         _save_authorization_error(request, message)
-        return WebhookResponse.text_response(
-            f"Server returned {message}", status_code=400
-        )
+        return WebhookResponse.text_response(f"Server returned {message}", status_code=400)
     return None
 
 
 def oauth_callback(request: WebhookRequest) -> WebhookResponse:
-    if not authorization_handoff_is_active(
-        request.asset.auth_state.get_all(force_reload=True)
-    ):
+    if not authorization_handoff_is_active(request.asset.auth_state.get_all(force_reload=True)):
         return WebhookResponse.text_response(
             "ERROR: OAuth authorization request expired or is not pending.",
             status_code=400,
@@ -109,9 +100,7 @@ def oauth_callback(request: WebhookRequest) -> WebhookResponse:
     )
 
 
-def _handle_delegated_callback(
-    request: WebhookRequest, query: dict[str, str]
-) -> WebhookResponse:
+def _handle_delegated_callback(request: WebhookRequest, query: dict[str, str]) -> WebhookResponse:
     redirect_uri = request.asset.auth_state.get(REDIRECT_URI_STATE_KEY)
     flow = get_authorization_code_flow(
         request.asset,
@@ -120,11 +109,7 @@ def _handle_delegated_callback(
     )
     session = flow.client.get_pending_session()
     callback_state = query.get("state", "")
-    if (
-        not session
-        or not callback_state
-        or not hmac.compare_digest(session.state, callback_state)
-    ):
+    if not session or not callback_state or not hmac.compare_digest(session.state, callback_state):
         message = "OAuth state mismatch."
         return WebhookResponse.text_response(message, status_code=400)
 
@@ -173,9 +158,7 @@ def _handle_admin_consent_callback(
     request.asset.auth_state.put_all(state)
 
     if consent_granted:
-        return WebhookResponse.text_response(
-            "Admin Consent received. Please close this window."
-        )
+        return WebhookResponse.text_response("Admin Consent received. Please close this window.")
     return WebhookResponse.text_response(
         "Admin Consent declined. Please close this window and try again later.",
         status_code=400,

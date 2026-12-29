@@ -35,14 +35,10 @@ class EnableUserParams(Params):
 
 
 class EnableUserSummary(ActionOutput):
-    status: str = OutputField(
-        example_values=["Successfully enabled user user@test.com"]
-    )
+    status: str = OutputField(example_values=["Successfully enabled user user@test.com"])
 
 
-def enable_user(
-    params: EnableUserParams, soar: SOARClient, asset: Asset
-) -> ActionOutput:
+def enable_user(params: EnableUserParams, soar: SOARClient, asset: Asset) -> ActionOutput:
     try:
         endpoint = f"/users/{quote_path_segment(params.user_id)}"
         with get_graph_client(asset, str(soar.get_asset_id())) as graph_client:

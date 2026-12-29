@@ -56,8 +56,7 @@ def remove_cidr_from_named_location(
         return failed_result(params, f"Invalid CIDR range: {error}")
     try:
         endpoint = (
-            "/identity/conditionalAccess/namedLocations/"
-            f"{quote_path_segment(params.location_id)}"
+            f"/identity/conditionalAccess/namedLocations/{quote_path_segment(params.location_id)}"
         )
         with get_graph_client(asset, str(soar.get_asset_id())) as graph_client:
             location = get_graph_response(graph_client.get(endpoint), allow_empty=True)
@@ -66,23 +65,15 @@ def remove_cidr_from_named_location(
                     f"Named location {params.location_id} is not an IP-based named location"
                 )
             ranges = location.get("ipRanges", [])
-            if not isinstance(ranges, list) or not all(
-                isinstance(item, dict) for item in ranges
-            ):
-                raise RuntimeError(
-                    "Microsoft Graph returned invalid named-location IP ranges"
-                )
-            updated_ranges = [
-                item for item in ranges if item.get("cidrAddress") != normalized_cidr
-            ]
+            if not isinstance(ranges, list) or not all(isinstance(item, dict) for item in ranges):
+                raise RuntimeError("Microsoft Graph returned invalid named-location IP ranges")
+            updated_ranges = [item for item in ranges if item.get("cidrAddress") != normalized_cidr]
             if len(updated_ranges) == len(ranges):
                 status = "CIDR not present"
                 result = ActionResult(
                     True, "CIDR not present in named location", params.model_dump()
                 )
-                result.set_summary(
-                    RemoveCidrFromNamedLocationSummary(status=status).model_dump()
-                )
+                result.set_summary(RemoveCidrFromNamedLocationSummary(status=status).model_dump())
                 return result
             get_graph_response(
                 graph_client.patch(

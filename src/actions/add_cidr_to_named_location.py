@@ -62,8 +62,7 @@ def add_cidr_to_named_location(
     )
     try:
         endpoint = (
-            "/identity/conditionalAccess/namedLocations/"
-            f"{quote_path_segment(params.location_id)}"
+            f"/identity/conditionalAccess/namedLocations/{quote_path_segment(params.location_id)}"
         )
         with get_graph_client(asset, str(soar.get_asset_id())) as graph_client:
             location = get_graph_response(graph_client.get(endpoint), allow_empty=True)
@@ -72,20 +71,14 @@ def add_cidr_to_named_location(
                     f"Named location {params.location_id} is not an IP-based named location"
                 )
             ranges = location.get("ipRanges", [])
-            if not isinstance(ranges, list) or not all(
-                isinstance(item, dict) for item in ranges
-            ):
-                raise RuntimeError(
-                    "Microsoft Graph returned invalid named-location IP ranges"
-                )
+            if not isinstance(ranges, list) or not all(isinstance(item, dict) for item in ranges):
+                raise RuntimeError("Microsoft Graph returned invalid named-location IP ranges")
             if any(item.get("cidrAddress") == normalized_cidr for item in ranges):
                 status = "CIDR already present"
                 result = ActionResult(
                     True, "CIDR already present in named location", params.model_dump()
                 )
-                result.set_summary(
-                    AddCidrToNamedLocationSummary(status=status).model_dump()
-                )
+                result.set_summary(AddCidrToNamedLocationSummary(status=status).model_dump())
                 return result
             updated_ranges = [
                 *ranges,

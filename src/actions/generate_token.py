@@ -30,9 +30,7 @@ def generate_token(params: Params, soar: SOARClient, asset: Asset) -> ActionOutp
         if asset.admin_access_required:
             get_client_credentials_flow(asset).authenticate()
         else:
-            redirect_uri, acquired_token = get_delegated_session(
-                asset, str(soar.get_asset_id())
-            )
+            redirect_uri, acquired_token = get_delegated_session(asset, str(soar.get_asset_id()))
             # A migrated authorization code has already generated a fresh token.
             # Existing sessions must still refresh rather than reuse cached access.
             if acquired_token is None:

@@ -112,25 +112,17 @@ def validate_group(
         with get_graph_client(asset, str(soar.get_asset_id())) as graph_client:
             payload = get_graph_response(graph_client.get(endpoint, params=query))
         values = payload.get("value", [])
-        if not isinstance(values, list) or not all(
-            isinstance(item, dict) for item in values
-        ):
-            raise RuntimeError(
-                "Microsoft Graph response did not contain a valid list value"
-            )
+        if not isinstance(values, list) or not all(isinstance(item, dict) for item in values):
+            raise RuntimeError("Microsoft Graph response did not contain a valid list value")
     except (httpx.HTTPError, OAuthClientError, RuntimeError, ValueError) as error:
         return failed_result(params, str(error) or type(error).__name__)
 
     user_in_group = any(item.get("id") == params.group_object_id for item in values)
     summary_message = (
-        "User is a member of the group"
-        if user_in_group
-        else "User is not a member of the group"
+        "User is a member of the group" if user_in_group else "User is not a member of the group"
     )
     soar.set_message(f"User in group: {user_in_group}")
-    soar.set_summary(
-        ValidateGroupSummary(user_in_group=user_in_group, message=summary_message)
-    )
+    soar.set_summary(ValidateGroupSummary(user_in_group=user_in_group, message=summary_message))
     payload["user_in_group"] = user_in_group
     payload["value"] = [normalize_odata_object(item) for item in values]
     return ValidateGroupOutput(**payload)

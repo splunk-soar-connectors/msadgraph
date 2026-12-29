@@ -54,9 +54,7 @@ def _graph_error(response: httpx.Response) -> str | None:
     return f"Error from server. Status Code: {response.status_code}. Data from server: \n{error}\n"
 
 
-def disable_user(
-    params: DisableUserParams, soar: SOARClient, asset: Asset
-) -> ActionOutput:
+def disable_user(params: DisableUserParams, soar: SOARClient, asset: Asset) -> ActionOutput:
     try:
         encoded_user_id = quote_path_segment(params.user_id)
         with get_graph_client(asset, str(soar.get_asset_id())) as graph_client:
@@ -67,9 +65,7 @@ def disable_user(
                 raise RuntimeError(error)
 
             try:
-                response = graph_client.post(
-                    f"/users/{encoded_user_id}/revokeSignInSessions"
-                )
+                response = graph_client.post(f"/users/{encoded_user_id}/revokeSignInSessions")
                 if error := _graph_error(response):
                     raise RuntimeError(error)
             except (

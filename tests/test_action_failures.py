@@ -59,9 +59,7 @@ PUBLIC_MARKER = "public-test-marker"
         ),
     ],
 )
-def test_registered_action_retains_safe_inputs_on_local_rejection(
-    action_name, inputs, expected
-):
+def test_registered_action_retains_safe_inputs_on_local_rejection(action_name, inputs, expected):
     app = create_msadgraph_app()
     action = app.actions_manager.get_action(action_name)
     asset = Asset(tenant_id="unused", client_id="unused", client_secret="unused")

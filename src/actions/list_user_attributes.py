@@ -65,9 +65,7 @@ class AssignedplansOutput(ActionOutput):
     assignedTimestamp: str = OutputField(example_values=["2019-04-26T07:21:18Z"])
     capabilityStatus: str = OutputField(example_values=["Enabled"])
     service: str = OutputField(example_values=["exchange"])
-    servicePlanId: str = OutputField(
-        example_values=["33c4f319-9bdd-48d6-9c4d-410b750a4a5a"]
-    )
+    servicePlanId: str = OutputField(example_values=["33c4f319-9bdd-48d6-9c4d-410b750a4a5a"])
 
 
 class IdentitiesOutput(ActionOutput):
@@ -111,9 +109,7 @@ class ListUserAttributesOutput(PermissiveActionOutput):
     deletionTimestamp: str
     department: str = OutputField(example_values=["Sales"])
     dirSyncEnabled: str
-    displayName: str = OutputField(
-        example_values=["Test User"], column_name="Display Name"
-    )
+    displayName: str = OutputField(example_values=["Test User"], column_name="Display Name")
     employeeId: str
     facsimileTelephoneNumber: str
     givenName: str
@@ -137,30 +133,22 @@ class ListUserAttributesOutput(PermissiveActionOutput):
     officeLocation: str
     onPremisesDistinguishedName: str
     onPremisesSecurityIdentifier: str
-    otherMails: list[str] = OutputField(
-        cef_types=["email"], example_values=["user@test.com"]
-    )
+    otherMails: list[str] = OutputField(cef_types=["email"], example_values=["user@test.com"])
     passwordPolicies: str
     passwordProfile: PasswordprofileOutput
     physicalDeliveryOfficeName: str
     postalCode: str
     preferredLanguage: str
     provisionedPlans: list[ProvisionedplansOutput]
-    proxyAddresses: list[str] = OutputField(
-        example_values=["SMTP:test_shared_mailbox@test.com"]
-    )
-    refreshTokensValidFromDateTime: str = OutputField(
-        example_values=["2019-05-16T19:54:18Z"]
-    )
+    proxyAddresses: list[str] = OutputField(example_values=["SMTP:test_shared_mailbox@test.com"])
+    refreshTokensValidFromDateTime: str = OutputField(example_values=["2019-05-16T19:54:18Z"])
     showInAddressList: str
     sipProxyAddress: str = OutputField(cef_types=["email"])
     state: str
     streetAddress: str
     surname: str
     telephoneNumber: str
-    thumbnailPhoto_odata: Thumbnailphoto_OdataOutput = OutputField(
-        alias="thumbnailPhoto@odata"
-    )
+    thumbnailPhoto_odata: Thumbnailphoto_OdataOutput = OutputField(alias="thumbnailPhoto@odata")
     usageLocation: str = OutputField(example_values=["US"])
     userPrincipalName: str = OutputField(
         cef_types=["user id"],
@@ -191,19 +179,13 @@ def _get_attributes(
 ) -> Iterator[dict[str, Any]]:
     next_params: dict[str, str] | None = {**params, "$top": str(GRAPH_PAGE_SIZE)}
     while next_params is not None:
-        payload = get_graph_response(
-            client.get(endpoint, headers=headers, params=next_params)
-        )
+        payload = get_graph_response(client.get(endpoint, headers=headers, params=next_params))
         if "value" not in payload:
             yield normalize_odata(payload)
             break
         page = payload.get("value")
-        if not isinstance(page, list) or not all(
-            isinstance(item, dict) for item in page
-        ):
-            raise RuntimeError(
-                "Microsoft Graph response did not contain a valid list value"
-            )
+        if not isinstance(page, list) or not all(isinstance(item, dict) for item in page):
+            raise RuntimeError("Microsoft Graph response did not contain a valid list value")
         yield from (normalize_odata(item) for item in page)
         next_link = payload.get("@odata.nextLink") or payload.get("odata.nextLink")
         if next_link is None:
@@ -213,9 +195,7 @@ def _get_attributes(
             raise RuntimeError("Microsoft Graph returned an invalid next page URL")
         skip_tokens = parse_qs(urlparse(next_link).query).get("$skiptoken")
         if not skip_tokens:
-            raise RuntimeError(
-                "Microsoft Graph next page URL did not contain a skip token"
-            )
+            raise RuntimeError("Microsoft Graph next page URL did not contain a skip token")
         next_params = {
             **params,
             "$top": str(GRAPH_PAGE_SIZE),
@@ -229,9 +209,7 @@ def list_user_attributes(
     query: dict[str, str] = {}
     headers: dict[str, str] = {}
     if params.select_string:
-        values = [
-            value.strip() for value in params.select_string.split(",") if value.strip()
-        ]
+        values = [value.strip() for value in params.select_string.split(",") if value.strip()]
         if values:
             query["$select"] = ",".join(values)
     if params.expand_string:
@@ -241,11 +219,7 @@ def list_user_attributes(
         query["$count"] = "true"
     attributes: list[dict[str, Any]] = []
     try:
-        endpoint = (
-            f"/users/{quote_path_segment(params.user_id)}"
-            if params.user_id
-            else "/users"
-        )
+        endpoint = f"/users/{quote_path_segment(params.user_id)}" if params.user_id else "/users"
         with get_graph_client(asset, str(soar.get_asset_id())) as graph_client:
             attributes.extend(
                 _get_attributes(graph_client, endpoint, headers=headers, params=query)
@@ -255,9 +229,7 @@ def list_user_attributes(
             params,
             f"Results incomplete; retrieved {len(attributes)} records. {str(error) or type(error).__name__}",
             data=attributes,
-            summary=ListUserAttributesSummary(
-                status="Results incomplete", incomplete=True
-            ),
+            summary=ListUserAttributesSummary(status="Results incomplete", incomplete=True),
         )
     status = (
         f"Successfully retrieved attributes for user {params.user_id}"

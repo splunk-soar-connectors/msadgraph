@@ -37,9 +37,7 @@ class ListDirectoryRolesOutput(PermissiveActionOutput):
             "Can read basic directory information. For granting access to applications, not intended for users."
         ]
     )
-    displayName: str = OutputField(
-        example_values=["Directory Readers"], column_name="Display Name"
-    )
+    displayName: str = OutputField(example_values=["Directory Readers"], column_name="Display Name")
     id: str = OutputField(
         cef_types=["directory object id"],
         example_values=["02b238cb-0d15-454b-aae6-0e94993a3207"],
@@ -65,12 +63,8 @@ def list_directory_roles(
         with get_graph_client(asset, str(soar.get_asset_id())) as graph_client:
             payload = get_graph_response(graph_client.get("/directoryRoles"))
         roles = payload.get("value", [])
-        if not isinstance(roles, list) or not all(
-            isinstance(role, dict) for role in roles
-        ):
-            raise RuntimeError(
-                "Microsoft Graph response did not contain a valid list value"
-            )
+        if not isinstance(roles, list) or not all(isinstance(role, dict) for role in roles):
+            raise RuntimeError("Microsoft Graph response did not contain a valid list value")
     except (httpx.HTTPError, OAuthClientError, RuntimeError, ValueError) as error:
         return failed_result(params, str(error) or type(error).__name__)
     soar.set_message(f"Num directory roles: {len(roles)}")

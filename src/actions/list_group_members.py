@@ -58,9 +58,7 @@ class AssignedplansOutput(ActionOutput):
     assignedDateTime: str = OutputField(example_values=["2022-11-03T15:12:28Z"])
     capabilityStatus: str = OutputField(example_values=["Deleted"])
     service: str = OutputField(example_values=["AADPremiumService"])
-    servicePlanId: str = OutputField(
-        example_values=["eec0eb4f-6444-4f95-aba0-50c24d67f998"]
-    )
+    servicePlanId: str = OutputField(example_values=["eec0eb4f-6444-4f95-aba0-50c24d67f998"])
 
 
 class IdentitiesOutput(ActionOutput):
@@ -146,13 +144,9 @@ class ListGroupMembersOutput(PermissiveActionOutput):
     preferredDataLocation: str
     preferredLanguage: str
     provisionedPlans: list[ProvisionedplansOutput]
-    refreshTokensValidFromDateTime: str = OutputField(
-        example_values=["2022-08-08T13:00:58Z"]
-    )
+    refreshTokensValidFromDateTime: str = OutputField(example_values=["2022-08-08T13:00:58Z"])
     showInAddressList: str
-    signInSessionsValidFromDateTime: str = OutputField(
-        example_values=["2022-08-08T13:00:58Z"]
-    )
+    signInSessionsValidFromDateTime: str = OutputField(example_values=["2022-08-08T13:00:58Z"])
     state: str = OutputField(example_values=["CA"])
     streetAddress: str = OutputField(example_values=["2479 E. Bayshore Rd."])
     surname: str
@@ -179,16 +173,10 @@ def _get_members(
 ) -> Iterator[dict[str, Any]]:
     next_params: dict[str, str] | None = {**params, "$top": str(GRAPH_PAGE_SIZE)}
     while next_params is not None:
-        payload = get_graph_response(
-            client.get(endpoint, headers=headers, params=next_params)
-        )
+        payload = get_graph_response(client.get(endpoint, headers=headers, params=next_params))
         page = payload.get("value")
-        if not isinstance(page, list) or not all(
-            isinstance(item, dict) for item in page
-        ):
-            raise RuntimeError(
-                "Microsoft Graph response did not contain a valid list value"
-            )
+        if not isinstance(page, list) or not all(isinstance(item, dict) for item in page):
+            raise RuntimeError("Microsoft Graph response did not contain a valid list value")
         yield from (normalize_odata(item) for item in page)
         next_link = payload.get("@odata.nextLink") or payload.get("odata.nextLink")
         if next_link is None:
@@ -198,9 +186,7 @@ def _get_members(
             raise RuntimeError("Microsoft Graph returned an invalid next page URL")
         skip_tokens = parse_qs(urlparse(next_link).query).get("$skiptoken")
         if not skip_tokens:
-            raise RuntimeError(
-                "Microsoft Graph next page URL did not contain a skip token"
-            )
+            raise RuntimeError("Microsoft Graph next page URL did not contain a skip token")
         next_params = {
             **params,
             "$top": str(GRAPH_PAGE_SIZE),
@@ -214,9 +200,7 @@ def list_group_members(
     query: dict[str, str] = {}
     headers: dict[str, str] = {}
     if params.select_string:
-        values = [
-            value.strip() for value in params.select_string.split(",") if value.strip()
-        ]
+        values = [value.strip() for value in params.select_string.split(",") if value.strip()]
         if values:
             query["$select"] = ",".join(values)
     if params.expand_string:
@@ -228,9 +212,7 @@ def list_group_members(
     try:
         endpoint = f"/groups/{quote_path_segment(params.group_object_id)}/members"
         with get_graph_client(asset, str(soar.get_asset_id())) as graph_client:
-            members.extend(
-                _get_members(graph_client, endpoint, headers=headers, params=query)
-            )
+            members.extend(_get_members(graph_client, endpoint, headers=headers, params=query))
     except (httpx.HTTPError, OAuthClientError, RuntimeError, ValueError) as error:
         return failed_result(
             params,

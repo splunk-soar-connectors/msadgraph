@@ -32,9 +32,7 @@ GRAPH_PAGE_SIZE = 999
 
 
 class ListGroupsParams(Params):
-    filter_string: str | None = Param(
-        description="Filter string to apply to group listing"
-    )
+    filter_string: str | None = Param(description="Filter string to apply to group listing")
     select_string: str | None = Param(
         description="Select string to get additional group properties. Separate multiple values with commas"
     )
@@ -55,9 +53,7 @@ class ListGroupsOutput(PermissiveActionOutput):
     createdDateTime: str = OutputField(example_values=["2021-03-25T18:40:53Z"])
     deletedDateTime: str
     deletionTimestamp: str
-    displayName: str = OutputField(
-        example_values=["Test-site"], column_name="Display Name"
-    )
+    displayName: str = OutputField(example_values=["Test-site"], column_name="Display Name")
     description: str = OutputField(
         example_values=["This is for testing purpose"], column_name="Description"
     )
@@ -105,16 +101,10 @@ def _get_groups(
 ) -> Iterator[dict[str, Any]]:
     next_params: dict[str, str] | None = {**params, "$top": str(GRAPH_PAGE_SIZE)}
     while next_params is not None:
-        payload = get_graph_response(
-            client.get("/groups", headers=headers, params=next_params)
-        )
+        payload = get_graph_response(client.get("/groups", headers=headers, params=next_params))
         page = payload.get("value")
-        if not isinstance(page, list) or not all(
-            isinstance(item, dict) for item in page
-        ):
-            raise RuntimeError(
-                "Microsoft Graph response did not contain a valid list value"
-            )
+        if not isinstance(page, list) or not all(isinstance(item, dict) for item in page):
+            raise RuntimeError("Microsoft Graph response did not contain a valid list value")
         yield from (normalize_odata(item) for item in page)
         next_link = payload.get("@odata.nextLink") or payload.get("odata.nextLink")
         if next_link is None:
@@ -124,9 +114,7 @@ def _get_groups(
             raise RuntimeError("Microsoft Graph returned an invalid next page URL")
         skip_tokens = parse_qs(urlparse(next_link).query).get("$skiptoken")
         if not skip_tokens:
-            raise RuntimeError(
-                "Microsoft Graph next page URL did not contain a skip token"
-            )
+            raise RuntimeError("Microsoft Graph next page URL did not contain a skip token")
         next_params = {
             **params,
             "$top": str(GRAPH_PAGE_SIZE),
@@ -134,17 +122,13 @@ def _get_groups(
         }
 
 
-def list_groups(
-    params: ListGroupsParams, soar: SOARClient, asset: Asset
-) -> list[ListGroupsOutput]:
+def list_groups(params: ListGroupsParams, soar: SOARClient, asset: Asset) -> list[ListGroupsOutput]:
     query: dict[str, str] = {}
     headers: dict[str, str] = {}
     if params.filter_string:
         query["$filter"] = params.filter_string
     if params.select_string:
-        values = [
-            value.strip() for value in params.select_string.split(",") if value.strip()
-        ]
+        values = [value.strip() for value in params.select_string.split(",") if value.strip()]
         if values:
             query["$select"] = ",".join(values)
     if params.expand_string:
