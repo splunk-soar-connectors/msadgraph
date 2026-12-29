@@ -14,11 +14,10 @@
 import pytest
 from pydantic import ValidationError
 
-from src.app import app, create_msadgraph_app
 from src.actions.reset_password import ResetPasswordParams
 from src.actions.validate_group import ValidateGroupOutput, ValidateGroupSummary
+from src.app import app, create_msadgraph_app
 from src.asset import Asset
-
 
 EXPECTED_ACTIONS = (
     "test_connectivity",

@@ -19,7 +19,6 @@ from src.actions.list_users import ListUsersParams, ListUsersSummary
 from src.app import create_msadgraph_app
 from src.asset import Asset
 
-
 PUBLIC_MARKER = "public-test-marker"
 
 

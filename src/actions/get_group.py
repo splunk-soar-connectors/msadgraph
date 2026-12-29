@@ -20,9 +20,9 @@ from soar_sdk.params import Param, Params
 
 from ..action_failure import failed_result
 from ..asset import Asset
-from ..graph_utils import normalize_odata_object, quote_path_segment
 from ..auth import get_graph_client
 from ..graph_response import get_graph_response
+from ..graph_utils import normalize_odata_object, quote_path_segment
 
 
 class GetGroupParams(Params):

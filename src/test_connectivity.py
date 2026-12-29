@@ -20,9 +20,9 @@ from soar_sdk.auth import AuthorizationCodeFlow
 
 from .asset import Asset
 from .auth import (
+    authorization_handoff_is_active,
     begin_admin_consent,
     begin_delegated_authorization,
-    authorization_handoff_is_active,
     clear_authorization_handoff,
     get_client_credentials_flow,
     get_graph_client,
@@ -35,14 +35,13 @@ from .consts import (
     AUTHORIZATION_ERROR_MESSAGE,
     AUTHORIZATION_ERROR_STATE_KEY,
     AUTHORIZATION_NONCE_STATE_KEY,
-    AUTHORIZE_WAIT_TIME,
     AUTHORIZATION_POLL_ATTEMPTS,
     AUTHORIZATION_POLL_INTERVAL,
+    AUTHORIZE_WAIT_TIME,
     DELEGATED_AUTHORIZED_SCOPES_STATE_KEY,
     TEST_CONNECTIVITY_FAILED,
     TEST_CONNECTIVITY_PASSED,
 )
-
 
 ADMIN_CONSENT_SETTLE_SECONDS = 30
 

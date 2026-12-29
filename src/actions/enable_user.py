@@ -11,18 +11,17 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from soar_sdk.abstract import SOARClient
-
 import httpx
+from soar_sdk.abstract import SOARClient
 from soar_sdk.action_results import ActionOutput, ActionResult, OutputField
 from soar_sdk.auth import OAuthClientError
 from soar_sdk.params import Param, Params
 
 from ..action_failure import failed_result
 from ..asset import Asset
+from ..auth import get_graph_client
 from ..graph_response import raise_for_graph_error
 from ..graph_utils import quote_path_segment
-from ..auth import get_graph_client
 
 
 class EnableUserParams(Params):
